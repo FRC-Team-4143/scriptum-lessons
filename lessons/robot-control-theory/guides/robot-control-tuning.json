@@ -79,8 +79,8 @@
 		{
 			"title": "Find kV",
 			"say": {
-				"never": "Search for `FLYWHEEL_KV`. Set `FLYWHEEL_CONTROL = FEEDFORWARD`. Then try kV values 0.008, then 0.016, then 0.0187 (volts per rad/s). Restart each time and watch the graph to see which gets the flywheel closest to its target.",
-				"bit": "Search for `FLYWHEEL_KV`. Set `FLYWHEEL_CONTROL = FEEDFORWARD` and try kV 0.008, 0.016, 0.0187, restarting each time."
+				"never": "Search for `FLYWHEEL_KV`. Set `FLYWHEEL_CONTROL = FEEDFORWARD`. Then try kV values 0.008, then 0.016, then 0.0187 (the unit is volts per rad/s). After each change press **Restart** so the new number loads, and watch the graph to see which gets the flywheel closest to its target of 300.",
+				"bit": "Search for `FLYWHEEL_KV`. Set `FLYWHEEL_CONTROL = FEEDFORWARD` and try kV 0.008, 0.016, 0.0187, pressing **Restart** after each change."
 			},
 			"waitFor": {
 				"hint": {
@@ -94,8 +94,8 @@
 		{
 			"title": "Start the robot",
 			"say": {
-				"never": "Your code only works once it's started. Press **Start** and wait until the status says **Running**.",
-				"bit": "Your code only runs once it's built and started."
+				"never": "Your code only works once it's started. Press **Start** (or **Restart** if it's already running) and wait until the status says **Running**.",
+				"bit": "Press **Start**, or **Restart** if it's already running, and wait for Running."
 			},
 			"target": {
 				"selector": "[data-tour='sim-controls']"
@@ -136,8 +136,8 @@
 		{
 			"title": "Watch the speed",
 			"say": {
-				"never": "Hold **U**, then tap **K** (A) to launch a game piece. Feedforward never notices the dip. Look at **AdvantageScope**, the graphing tool. Type `FlywheelVelocity` in its search box. Find **Subsystem/Shooter/FlywheelVelocity** in the list and drag it with your mouse onto the **Left Axis** of the graph. Then move the robot and watch the line change.",
-				"bit": "Hold **U**, then tap **K** (A) to launch a game piece. Feedforward never notices the dip. In AdvantageScope, search for `FlywheelVelocity`, then drag **Subsystem/Shooter/FlywheelVelocity** onto the **Left Axis**."
+				"never": "Look at **AdvantageScope**, the graphing tool. Type `FlywheelVelocity` in its search box. Find **Subsystem/Shooter/FlywheelVelocity** in the list and drag it with your mouse onto the **Left Axis** of the graph. Then hold **U** to spin the flywheel, and while it's spinning tap **K** to launch a game piece. Watch the line dip. Feedforward never notices the dip, so it stays low.",
+				"bit": "In AdvantageScope, drag **Subsystem/Shooter/FlywheelVelocity** onto the **Left Axis**. Hold **U**, tap **K** to launch, and watch the dip. Feedforward never notices it."
 			},
 			"close": [
 				"editor",
@@ -164,8 +164,8 @@
 		{
 			"title": "Add kP",
 			"say": {
-				"never": "Now switch to `PID` and keep your best kV. Raise `FLYWHEEL_KP` through 0.008, then 0.032, then 0.16. After a shot, the flywheel should now recover faster. Be careful: too big a kP and a real robot starts to buzz.",
-				"bit": "Switch to `PID`, keep your kV, and raise `FLYWHEEL_KP`: 0.008, 0.032, 0.16. Now the dip recovers. Too big and a real robot buzzes."
+				"never": "Now switch to `PID` and keep the kV that got closest to 300. Raise `FLYWHEEL_KP` through 0.008, then 0.032, then 0.16, then 0.48, pressing **Restart** each time. Bigger kP makes the dip after a launch recover faster, but too big makes the flywheel shoot past 300 and wobble. On a real robot that sounds like a buzz. Keep the kP that recovers quickly without shooting far past the target.",
+				"bit": "Switch to `PID`, keep your kV, and try `FLYWHEEL_KP` 0.008, 0.032, 0.16, 0.48 (Restart each time). Keep the one that recovers fast without overshooting."
 			},
 			"waitFor": {
 				"hint": {
@@ -179,8 +179,8 @@
 		{
 			"title": "Measure it",
 			"say": {
-				"never": "Aim for a recovery under about 1 second. Look at **AdvantageScope**, the graphing tool. Type `RecoverySeconds` in its search box. Find **Subsystem/Shooter/RecoverySeconds** in the list and drag it with your mouse onto the **Right Axis** of the graph. Then move the robot and watch the line change.",
-				"bit": "Aim for a recovery under about 1 second. In AdvantageScope, search for `RecoverySeconds`, then drag **Subsystem/Shooter/RecoverySeconds** onto the **Right Axis**."
+				"never": "Aim for a recovery under about 1 second. Look at **AdvantageScope**, the graphing tool. Type `RecoverySeconds` in its search box. Find **Subsystem/Shooter/RecoverySeconds** in the list and drag it with your mouse onto the **Right Axis** of the graph. Then hold **U**, tap **K**, and read the number once the flywheel is back at speed.",
+				"bit": "Aim for a recovery under about 1 second. In AdvantageScope, drag **Subsystem/Shooter/RecoverySeconds** onto the **Right Axis**, then hold **U** and tap **K**."
 			},
 			"close": [
 				"editor",
@@ -205,10 +205,25 @@
 			"assist": true
 		},
 		{
+			"title": "One clean run",
+			"say": {
+				"never": "The last three checkpoints read your latest run, so do one clean run with your final settings. Make sure `FLYWHEEL_CONTROL` is `PID` with your chosen kV and kP. Press **Restart** and **Enable** in Teleop. Hold **U** and keep holding it. Once the flywheel reaches 300, tap **K** once. Keep holding **U** until it's back at speed, then let go.",
+				"bit": "Final settings, **Restart**, **Enable**. Hold **U** the whole time, tap **K** once at speed, and let go after it recovers."
+			},
+			"waitFor": {
+				"hint": {
+					"never": "do one clean run: Restart, Enable, hold U, tap K once.",
+					"bit": "Restart, Enable, hold U, tap K once."
+				}
+			},
+			"cardAt": "bottom-right",
+			"assist": true
+		},
+		{
 			"title": "Check your work",
 			"say": {
-				"never": "When it all works the way you expect, click the lesson chip and press **Verify**. Each checkpoint tells you what it wants if it doesn't pass yet, so read the message.",
-				"bit": "When it runs the way you expect, open the lesson chip and press **Verify**. Each checkpoint tells you what it's looking for if it doesn't pass yet."
+				"never": "Now click the lesson chip and press **Verify**. Each checkpoint tells you what it wants if it doesn't pass yet, so read the message. If a time reads 0, that part never happened in your run: the flywheel never reached speed, or you didn't tap **K** while holding **U**. Do the clean run again.",
+				"bit": "Open the lesson chip and press **Verify**. A time of 0 means it never reached speed, or K wasn't tapped while holding U."
 			},
 			"target": {
 				"selector": "[data-tour='lesson']"

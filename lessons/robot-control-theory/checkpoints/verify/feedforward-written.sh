@@ -17,4 +17,8 @@ if ! grep -Eq 'setTargetDutyCycle\([[:space:]]*[^0)[:space:]]' <<<"$BODY"; then
 	echo "feedforward() should pass the power it worked out to flywheel_.setTargetDutyCycle(...)."
 	exit 1
 fi
+if ! grep -Eq '/[[:space:]]*(12|[A-Za-z_.]*VOLT)' <<<"$BODY"; then
+	echo "feedforward() works out volts, but setTargetDutyCycle(...) wants a fraction of the battery. Divide the volts by 12.0 first."
+	exit 1
+fi
 echo "feedforward() is written."

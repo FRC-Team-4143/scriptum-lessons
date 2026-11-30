@@ -66,14 +66,14 @@
 				"bit": "Too slow? Full power. Fast enough? Nothing."
 			},
 			"board": {
-				"code": "if (flywheel_.getCurrentVelocity() < CONSTANTS.SHOOT_VELOCITY) {\n    duty = 1.0;\n} else {\n    duty = 0.0;\n}",
+				"code": "if (flywheel_.getCurrentVelocity() < CONSTANTS.SHOOT_VELOCITY) {\n    flywheel_.setTargetDutyCycle(1.0);\n} else {\n    flywheel_.setTargetDutyCycle(0.0);\n}",
 				"marks": [
 					{
-						"text": "duty = 1.0;",
+						"text": "setTargetDutyCycle(1.0)",
 						"label": "full power"
 					},
 					{
-						"text": "duty = 0.0;",
+						"text": "setTargetDutyCycle(0.0)",
 						"label": "off"
 					}
 				],
@@ -114,8 +114,8 @@
 		{
 			"title": "Find bangBang",
 			"say": {
-				"never": "Click in the code, then hold **Ctrl** and tap **F**. Search for `bangBang` and write it using the board. After that, set `FLYWHEEL_CONTROL = BANG_BANG` in ShooterConstants so the robot uses it.",
-				"bit": "Press **Ctrl+F**, search for `bangBang`, and write it. Then set `FLYWHEEL_CONTROL = BANG_BANG` in ShooterConstants."
+				"never": "Click in the code, then hold **Ctrl** and tap **F**. Search for `bangBang` and write it using the board. Then open ShooterConstants and check that it says `FLYWHEEL_CONTROL = BANG_BANG`. It starts that way, so you shouldn't need to change it.",
+				"bit": "Press **Ctrl+F**, search for `bangBang`, and write it. `FLYWHEEL_CONTROL` in ShooterConstants already says `BANG_BANG`."
 			},
 			"waitFor": {
 				"hint": {
@@ -129,8 +129,8 @@
 		{
 			"title": "Start the robot",
 			"say": {
-				"never": "Your code only works once it's started. Press **Start** and wait until the status says **Running**.",
-				"bit": "Your code only runs once it's built and started."
+				"never": "Your code only works once it's started. Press **Start** and wait until the status says **Running**. Later, whenever you change your code or a number, press **Restart** so the new version loads.",
+				"bit": "Your code only runs once it's built and started. After every change, press **Restart**."
 			},
 			"target": {
 				"selector": "[data-tour='sim-controls']"
@@ -171,8 +171,8 @@
 		{
 			"title": "Watch it wobble",
 			"say": {
-				"never": "Hold **U**. Look closely around the target. Look at **AdvantageScope**, the graphing tool. Type `FlywheelVelocity` in its search box. Find **Subsystem/Shooter/FlywheelVelocity** in the list and drag it with your mouse onto the **Left Axis** of the graph. Then move the robot and watch the line change.",
-				"bit": "Hold **U**. Look closely around the target. In AdvantageScope, search for `FlywheelVelocity`, then drag **Subsystem/Shooter/FlywheelVelocity** onto the **Left Axis**."
+				"never": "Look at **AdvantageScope**, the graphing tool. Type `FlywheelVelocity` in its search box. Find **Subsystem/Shooter/FlywheelVelocity** in the list and drag it with your mouse onto the **Left Axis** of the graph. Then hold **U** to spin the flywheel. Watch the line climb to 300 and wobble up and down around it.",
+				"bit": "In AdvantageScope, search for `FlywheelVelocity`, then drag **Subsystem/Shooter/FlywheelVelocity** onto the **Left Axis**. Hold **U** and watch it wobble around 300."
 			},
 			"close": [
 				"editor",

@@ -18,5 +18,43 @@
 				"robot-control-tuning"
 			]
 		}
-	]
+	],
+	"checkpoints": {
+		"spin-up-time": {
+			"hints": [
+				{
+					"never": "Verify reads `SpinUpSeconds` from your latest run. If it's 0, the flywheel never reached 300 while you held **U**. Press **Restart**, hold **U**, and keep holding until the line reaches 300.",
+					"bit": "0 means it never reached speed. Restart and hold U until it gets to 300."
+				},
+				{
+					"never": "Still slow? With `PID`, kV does most of the work. If the line flattens out below 300, your kV is too small: go back to the one that got closest to 300.",
+					"bit": "Flattens out below 300? kV is too small."
+				}
+			]
+		},
+		"no-overshoot": {
+			"hints": [
+				{
+					"never": "The flywheel went too far past 300 before settling. That usually means kP is too big. Try the next smaller kP from your list, then **Restart** and run again.",
+					"bit": "Too far past 300: lower kP, Restart, run again."
+				},
+				{
+					"never": "If it never got near 300 at all, check that `FLYWHEEL_CONTROL` is `PID` and that you held **U** long enough.",
+					"bit": "Never near 300? Check PID is selected and hold U longer."
+				}
+			]
+		},
+		"recovers-from-launch": {
+			"hints": [
+				{
+					"never": "Verify reads `RecoverySeconds`. If it's 0, no launch was measured: hold **U** until the flywheel is at speed, and tap **K** once while you're still holding **U**.",
+					"bit": "0 means no launch was measured: tap K while holding U at speed."
+				},
+				{
+					"never": "Too slow to recover? That's the feedback's job. Raise kP one step from your list, **Restart**, and try again. Keep an eye on overshoot: too big and it shoots past 300.",
+					"bit": "Slow recovery: raise kP one step, watching overshoot."
+				}
+			]
+		}
+	}
 }

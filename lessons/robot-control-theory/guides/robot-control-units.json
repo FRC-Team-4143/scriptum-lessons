@@ -7,7 +7,7 @@
 		{
 			"title": "A chain of conversions",
 			"say": {
-				"never": "Numbers in robot code come in different units, and they have to be converted one step at a time, like converting centimeters to meters to kilometers. For example a wheel spinning at 20 radians per second, with a 0.0762 meter radius, moves the robot about 1.5 meters per second: radians times radius is distance. Each line on the board converts one unit into the next.",
+				"never": "Numbers in robot code come in different units, and they have to be converted one step at a time, like converting centimeters to meters to kilometers. For example a wheel spinning at 20 radians per second, with a 0.0762 meter radius, moves the robot about 1.5 meters per second: radians per second times the radius gives meters per second. Each line on the board converts one unit into the next.",
 				"bit": "Convert units one step at a time; each line changes one unit into the next."
 			},
 			"board": {
@@ -16,7 +16,7 @@
 				"marks": [
 					{
 						"text": "20 * 0.0762 m",
-						"label": "radians times radius is meters"
+						"label": "rad/s times radius is m/s"
 					}
 				]
 			}
@@ -24,11 +24,11 @@
 		{
 			"title": "In your lesson: A chain of conversions",
 			"say": {
-				"never": "Numbers in robot code come in different units, and they have to be converted. The target is in radians per second, kV is in volts per radian per second, and the motor wants a duty cycle. Because kV and the target use the same unit, multiplying them gives volts. Each line on the board converts one unit into the next.",
-				"bit": "The target is in rad/s, kV is volts per rad/s, so their product is volts. The motor wants a duty cycle."
+				"never": "Numbers in robot code come in different units, and they have to be converted. The target is in radians per second, kV is in volts per radian per second, and the motor wants a **duty cycle**: a fraction of the battery, where 1.0 is full power and 0.5 is half. Because kV and the target use the same unit, multiplying them gives volts. Dividing by 12 volts gives the duty cycle, and that's what you hand to the motor.",
+				"bit": "rad/s times volts per rad/s is volts. Divide by 12 for a duty cycle (1.0 is full power), then hand it to the motor."
 			},
 			"board": {
-				"code": "double volts = CONSTANTS.FLYWHEEL_KV * CONSTANTS.SHOOT_VELOCITY;   // (V per rad/s) * rad/s = V\ndouble duty = volts / 12.0;                                        // a fraction of the battery",
+				"code": "double volts = CONSTANTS.FLYWHEEL_KV * CONSTANTS.SHOOT_VELOCITY;   // (V per rad/s) * rad/s = V\ndouble duty = volts / 12.0;                                        // a fraction of the battery\nflywheel_.setTargetDutyCycle(duty);                                // send it to the motor",
 				"marks": [
 					{
 						"text": "FLYWHEEL_KV * CONSTANTS.SHOOT_VELOCITY",
@@ -37,9 +37,58 @@
 					{
 						"text": "/ 12.0",
 						"label": "volts to duty cycle"
+					},
+					{
+						"text": "setTargetDutyCycle(duty)",
+						"label": "the motor gets the duty cycle"
 					}
 				]
 			},
+			"assist": true
+		},
+		{
+			"title": "Open ShooterSubsystem.java",
+			"say": {
+				"never": "Hold down **Ctrl** and tap **P**. A small search box pops up at the top. Type `ShooterSubsystem`, then press **Enter**. It finds any file by its name, so you never have to dig through folders.",
+				"bit": "Press **Ctrl+P**, type `ShooterSubsystem` and press Enter. Quick Open finds any file by name, so you never have to dig through folders."
+			},
+			"open": [
+				"editor"
+			],
+			"close": [
+				"scope",
+				"choreo",
+				"elastic",
+				"preview"
+			],
+			"target": {
+				"pane": "editor"
+			},
+			"cardAt": "bottom-right",
+			"waitFor": {
+				"target": {
+					"pane": "editor",
+					"selector": ".tabs-container .tab",
+					"text": "ShooterSubsystem.java"
+				},
+				"hint": "open ShooterSubsystem.java with Ctrl+P.",
+				"skipIfDone": true
+			},
+			"assist": true
+		},
+		{
+			"title": "Find feedforward",
+			"say": {
+				"never": "Click in the code, then hold **Ctrl** and tap **F**. Search for `feedforward` and write it using the board. Heads up: `FLYWHEEL_KV` starts at 0.0, so the flywheel won't spin with feedforward yet. You pick a real kV in the next step.",
+				"bit": "Press **Ctrl+F**, search for `feedforward`, and write it. kV starts at 0.0, so nothing spins until you set it next."
+			},
+			"waitFor": {
+				"hint": {
+					"never": "write feedforward().",
+					"bit": "write feedforward()."
+				}
+			},
+			"cardAt": "bottom-right",
 			"assist": true
 		},
 		{

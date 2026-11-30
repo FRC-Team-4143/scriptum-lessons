@@ -66,7 +66,7 @@ public class OwnPidCheck {
         }
         // A launch at 4 s: back within 3% in time, and settled afterward.
         Run launch = fly(new FlywheelPid(0.0187, 0.03, 0.4, 0), 300, 8.0, 4.0, 25.0);
-        if (launch.recovery < 0 || launch.recovery > 1.2) {
+        if (launch.recovery < 0 || launch.recovery > 1.0) {
             fail("After a launch the wheel took " + round(launch.recovery) + " s to get back within 3% of its speed (-1 means it never did).");
         }
         if (Math.abs(launch.last - 300) > 1.0) {
