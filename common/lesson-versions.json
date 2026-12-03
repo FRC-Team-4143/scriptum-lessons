@@ -117,7 +117,7 @@
 	},
 	"robot-autonomous": {
 		"version": 1,
-		"checkers": "82606cab90380930"
+		"checkers": "91b819e91cf57257"
 	},
 	"robot-computer-vision": {
 		"version": 1,
@@ -145,7 +145,7 @@
 	},
 	"robot-state-machines": {
 		"version": 1,
-		"checkers": "e33905b0ccaf2acf"
+		"checkers": "1868695df64b8050"
 	},
 	"robot-subsystems": {
 		"version": 1,

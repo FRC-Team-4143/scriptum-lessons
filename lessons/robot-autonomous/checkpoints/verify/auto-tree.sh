@@ -35,17 +35,55 @@ if [[ -z "$aim" ]]; then
 	echo "Turn to face the goal before shooting: a SetWantedState with state AIM."
 	exit 1
 fi
-# Asking is instant, so the tree waits for AIM: Timeout > RetryUntilSuccessful(-1) > IsSystemState AIM.
+# Asking is instant, so the tree waits for AIM: Timeout > RetryUntilSuccessful > IsSystemState AIM.
 if [[ -z "$wait" ]]; then
 	echo "Asking for AIM succeeds at once, before the robot has turned. After it, wait until the robot is in AIM: an IsSystemState with state AIM."
 	exit 1
 fi
-retry='<RetryUntilSuccessful\b[^>]*\bnum_attempts="-1"([^>]*[^/>])?>[[:space:]]*<IsSystemState\b[^>]*\bstate="AIM"'
-if [[ -z "$(at "$retry")" ]]; then
+# The wait has to be an IsSystemState AIM inside a RetryUntilSuccessful inside a Timeout. Only the
+# nesting is checked, at any depth (a Timeout around a Sequence that holds the retry is fine), and
+# any msec or num_attempts value, including a port like {aim_timeout}: whether the robot really
+# waits and still shoots is proven by the aimed-before-shot and autos-shoot checkpoints.
+# Walk the tags with a stack of the open ones. best: 0 no retry around it, 1 retry but no Timeout
+# above the retry, 2 right.
+best=0
+stack=()
+while IFS= read -r line; do
+	off="${line%%:*}"
+	tag="${line#*:}"
+	if [[ "$tag" == "</"* ]]; then
+		((${#stack[@]})) && unset "stack[$((${#stack[@]} - 1))]"
+		continue
+	fi
+	[[ "$tag" =~ ^.([A-Za-z_][A-Za-z0-9_.]*) ]] || continue
+	name="${BASH_REMATCH[1]}"
+	if [[ "$name" == IsSystemState && "$tag" =~ [[:space:]]state=\"AIM\" ]]; then
+		timeout=0
+		level=0
+		for open in "${stack[@]}"; do
+			[[ "$open" == Timeout ]] && timeout=1
+			if [[ "$open" == RetryUntilSuccessful ]]; then
+				((level < 1)) && level=1
+				((timeout)) && level=2
+			fi
+		done
+		if ((level > best)); then best=$level; fi
+		if ((level == 2)); then
+			wait="$off"
+			break
+		fi
+	fi
+	if [[ "$tag" != *"/>" ]]; then
+		# A Timeout only counts with a time limit on it.
+		if [[ "$name" == Timeout && ! "$tag" =~ [[:space:]]msec=\"[^\"]+\" ]]; then name=Timeout-without-msec; fi
+		stack+=("$name")
+	fi
+done < <(grep -oEb '<[^>]+>' <<<"$text")
+if ((best == 0)); then
 	echo "IsSystemState AIM only checks once. Put it inside a RetryUntilSuccessful with num_attempts -1, so it asks again every tick until the robot is in AIM."
 	exit 1
 fi
-if [[ -z "$(at '<Timeout\b[^>]*\bmsec="[0-9]+"([^>]*[^/>])?>[[:space:]]*'"$retry")" ]]; then
+if ((best == 1)); then
 	echo "Put the wait for AIM (the RetryUntilSuccessful) inside a Timeout with a msec, so a robot that cannot aim cannot hold up the routine."
 	exit 1
 fi
@@ -59,7 +97,7 @@ if ! ((pickup < score && score < aim && aim < wait && wait < shoot)); then
 fi
 # After SHOOT: let the shooter run for a while, then go back to AUTO.
 after="${text:$shoot}"
-sleep_at="$({ grep -oEb '<Sleep\b[^>]*\bmsec="[0-9]+"' <<<"$after" || true; } | head -1 | cut -d: -f1)"
+sleep_at="$({ grep -oEb '<Sleep\b[^>]*\bmsec="[^"]+"' <<<"$after" || true; } | head -1 | cut -d: -f1)"
 auto_at="$({ grep -oEb '<SetWantedState\b[^>]*\bstate="AUTO"' <<<"$after" || true; } | head -1 | cut -d: -f1)"
 if [[ -z "$sleep_at" ]]; then
 	echo "SHOOT succeeds as soon as the robot is shooting. Add a Sleep (with a msec) after it, so the shooter has time to shoot."

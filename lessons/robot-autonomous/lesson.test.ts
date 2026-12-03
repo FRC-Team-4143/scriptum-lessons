@@ -268,7 +268,9 @@ describe.skipIf(!hasJdk)("robot-autonomous script checkpoints", () => {
 			"wait without asking": [PICKUP, SCORE, WAIT_AIM, SHOOT, KEEP, STOP],
 			"wait without a Timeout": [PICKUP, SCORE, ASK, RETRY, SHOOT, KEEP, STOP],
 			"IsSystemState without a retry": [PICKUP, SCORE, ASK, '<Timeout msec="3000"><IsSystemState state="AIM"/></Timeout>', SHOOT, KEEP, STOP],
-			"retry that gives up": [PICKUP, SCORE, ASK, `<Timeout msec="3000">${RETRY.replace('"-1"', '"3"')}</Timeout>`, SHOOT, KEEP, STOP],
+			"Timeout inside the retry": [PICKUP, SCORE, ASK, '<RetryUntilSuccessful num_attempts="-1"><Timeout msec="3000"><IsSystemState state="AIM"/></Timeout></RetryUntilSuccessful>', SHOOT, KEEP, STOP],
+			"Timeout with no msec": [PICKUP, SCORE, ASK, `<Timeout>${RETRY}</Timeout>`, SHOOT, KEEP, STOP],
+			"Timeout closed before the retry": [PICKUP, SCORE, ASK, `<Timeout msec="3000"><Sleep msec="1"/></Timeout>${RETRY}`, SHOOT, KEEP, STOP],
 			"self-closed Timeout next to the retry": [PICKUP, SCORE, ASK, '<Timeout msec="3000"/>', RETRY, SHOOT, KEEP, STOP],
 			"wait before asking": [PICKUP, SCORE, WAIT_AIM, ASK, SHOOT, KEEP, STOP],
 			"the old Timeout around SetWantedState AIM": [PICKUP, SCORE, '<Timeout msec="3000"><SetWantedState state="AIM"/></Timeout>', SHOOT, KEEP, STOP],
@@ -297,6 +299,18 @@ describe.skipIf(!hasJdk)("robot-autonomous script checkpoints", () => {
 			]),
 		);
 		expect(arbor.exitCode, arbor.text).toBe(0);
+		// Only the nesting is checked: any msec or num_attempts (a port like {aim_timeout}, taught in
+		// arbor-intro, too), and the Timeout may be any ancestor of the retry. Whether the robot really
+		// waits and still shoots is for aimed-before-shot and autos-shoot, in the simulator.
+		const otherWays: Record<string, string[]> = {
+			"a port for the time limit": [PICKUP, SCORE, ASK, `<Timeout msec="{aim_timeout}">${RETRY}</Timeout>`, SHOOT, '<Sleep msec="{shoot_time}"/>', STOP],
+			"Timeout around a Sequence with the ask and the retry": [PICKUP, SCORE, `<Timeout msec="3000"><Sequence>${ASK}${RETRY}</Sequence></Timeout>`, SHOOT, KEEP, STOP],
+			"a retry that gives up after 200 tries": [PICKUP, SCORE, ASK, `<Timeout msec="3000">${RETRY.replace('"-1"', '"200"')}</Timeout>`, SHOOT, KEEP, STOP],
+		};
+		for (const [what, steps] of Object.entries(otherWays)) {
+			const result = await spoiled("auto-tree", treeWith(steps));
+			expect({ what, code: result.exitCode, text: result.text }).toEqual({ what, code: 0, text: result.text });
+		}
 		// a commented-out aim does not count
 		const commented = await spoiled("auto-tree", treeWith([PICKUP, SCORE, `<!-- ${AIM} -->`, SHOOT, KEEP, STOP]));
 		expect(commented.exitCode).not.toBe(0);
@@ -320,12 +334,16 @@ describe.skipIf(!hasJdk)("robot-autonomous script checkpoints", () => {
 			const result = await spoiled("aim-step", aimCase(body));
 			expect(result.exitCode, what).not.toBe(0);
 		}
-		// another fine way to write it
-		const ternaryFree = await spoiled(
-			"aim-step",
-			aimCase("if (!drive_.isAimed()) {\n  system_state_ = RobotStates.AIMING;\n} else {\n  system_state_ = RobotStates.AIM;\n}"),
-		);
-		expect(ternaryFree.exitCode).toBe(0);
+		// other fine ways to write it (that it really waits is for aimed-before-shot, in the simulator)
+		const right: Record<string, string> = {
+			"if (!isAimed) / else": "if (!drive_.isAimed()) {\n  system_state_ = RobotStates.AIMING;\n} else {\n  system_state_ = RobotStates.AIM;\n}",
+			"a ternary": "system_state_ = drive_.isAimed() ? RobotStates.AIM : RobotStates.AIMING;",
+			"a local variable": "boolean aimed = drive_.isAimed();\nRobotStates next = aimed ? RobotStates.AIM : RobotStates.AIMING;\nsystem_state_ = next;",
+		};
+		for (const [what, body] of Object.entries(right)) {
+			const result = await spoiled("aim-step", aimCase(body));
+			expect({ what, code: result.exitCode, text: result.text }).toEqual({ what, code: 0, text: result.text });
+		}
 	}, 90_000);
 });
 
