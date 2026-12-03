@@ -22,7 +22,7 @@
 		{
 			"id": "oi-class",
 			"title": "OI class",
-			"description": "OI has static getForward() and getTurn() methods, and Robot.java uses them instead of XboxController.",
+			"description": "OI has static getForward() and getTurn() methods that read the left stick with a deadband (Verify moves the stick and checks what they return), and Robot.java uses them instead of XboxController.",
 			"verifier": {
 				"type": "script",
 				"path": "checkpoints/verify/oi-class.sh"

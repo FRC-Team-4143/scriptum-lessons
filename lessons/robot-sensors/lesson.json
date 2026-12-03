@@ -20,7 +20,7 @@
 		{
 			"id": "deadband-and-ifs",
 			"title": "Deadband and if statements",
-			"description": "Constants.java has a DEADBAND constant, Robot.java uses it in an if statement on each stick, and autonomousPeriodic() has an if / else.",
+			"description": "Constants.java has a DEADBAND constant. Verify gives teleopPeriodic() small and bigger stick pushes (small ones should drive nothing, on both forward and turn), and runs autonomousPeriodic() before and after 2 meters (drive, then stop).",
 			"verifier": {
 				"type": "script",
 				"path": "checkpoints/verify/deadband.sh"

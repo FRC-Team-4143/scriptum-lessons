@@ -24,7 +24,7 @@
 		{
 			"id": "teleop-code",
 			"title": "Your drive code",
-			"description": "Robot.java declares its own variables and uses arithmetic for arcade drive from the left stick Y and left stick X.",
+			"description": "Robot.java declares its own variables, and teleopPeriodic() does arcade drive from the left stick: Verify pushes the stick forward, back, left and right and checks what each side of the drive gets.",
 			"verifier": {
 				"type": "script",
 				"path": "checkpoints/verify/teleop-code.sh"
