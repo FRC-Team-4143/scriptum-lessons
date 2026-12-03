@@ -1,22 +1,27 @@
 #!/usr/bin/env bash
+# Makes the student's ShooterConstants and reads the real FLYWHEEL_CONTROL, FLYWHEEL_KV and
+# FLYWHEEL_KP values, so 0.0187, 12.0 / 642 and named constants all count by their value.
 set -euo pipefail
+PROJECT="$1"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$HERE/_code.sh"
-FILE="$(CONSTANTS "$1")"
+. "$HERE/_java-check.sh"
+FILE="$(CONSTANTS "$PROJECT")"
 [[ -f "$FILE" ]] || { echo "Can't find ShooterConstants.java."; exit 1; }
-CODE="$(flat "$FILE")"
+
+status=0
+OWN_NAMES="ShooterConstants"
+java_check PidSelectedCheck "" "$FILE" || status=$?
+[[ $status -ne 2 ]] && exit $status
+
+# The code uses something the check can't run here. Fall back to reading plain numbers.
+CODE="$(code_without_comments "$FILE")"
 if ! grep -Eq 'FLYWHEEL_CONTROL[[:space:]]*=[[:space:]]*FlywheelControl\.PID' <<<"$CODE"; then
 	echo "Finish with FLYWHEEL_CONTROL = FlywheelControl.PID."
 	exit 1
 fi
-kv="$(grep -Eo 'FLYWHEEL_KV[[:space:]]*=[[:space:]]*[0-9.]+' <<<"$CODE" | grep -Eo '[0-9.]+$' || echo 0)"
-kp="$(grep -Eo 'FLYWHEEL_KP[[:space:]]*=[[:space:]]*[0-9.]+' <<<"$CODE" | grep -Eo '[0-9.]+$' || echo 0)"
-if ! awk -v kv="$kv" 'BEGIN { exit !(kv >= 0.008) }'; then
-	echo "FLYWHEEL_KV is $kv - feedforward does most of the work, so it needs to be bigger. Try 12 volts divided by the top speed in radians per second (12 / 642 = 0.0187)."
+if ! grep -Eq 'FLYWHEEL_KV[[:space:]]*=' <<<"$CODE" || ! grep -Eq 'FLYWHEEL_KP[[:space:]]*=' <<<"$CODE"; then
+	echo "Keep FLYWHEEL_KV and FLYWHEEL_KP in ShooterConstants."
 	exit 1
 fi
-if ! awk -v kp="$kp" 'BEGIN { exit !(kp > 0) }'; then
-	echo "FLYWHEEL_KP is $kp - PID needs some feedback (kP greater than 0)."
-	exit 1
-fi
-echo "PID is selected with kV = $kv and kP = $kp."
+echo "PID is selected."
