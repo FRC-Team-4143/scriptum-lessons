@@ -133,15 +133,15 @@
 	},
 	"robot-drivetrain": {
 		"version": 1,
-		"checkers": "5f4a79f5e6ce0cda"
+		"checkers": "f7743271cbf97130"
 	},
 	"robot-odometry": {
 		"version": 1,
-		"checkers": "a6c2d0fd65d21adb"
+		"checkers": "107c6f74e60a66fd"
 	},
 	"robot-sensors": {
 		"version": 1,
-		"checkers": "7bc772c9ff9df65e"
+		"checkers": "6be852e398071362"
 	},
 	"robot-state-machines": {
 		"version": 1,
