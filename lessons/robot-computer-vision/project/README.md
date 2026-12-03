@@ -120,17 +120,22 @@ Go slower on anything that is new.
 ## How each checkpoint is checked
 
 - **Camera tag solutions added.** Reads your `LocalizationSubsystem.java`. It looks for an
-  `addVisionMeasurement(...)` call that passes the solution's pose, the solution's own timestamp (`solution.timestamp.getSeconds()`)
-  and the standard deviations.
+  `addVisionMeasurement(...)` call with three things in the loop over the solutions, and for the
+  solution's own timestamp (`solution.timestamp.getSeconds()`) in that loop. Putting the time or the
+  standard deviations in a variable first is fine. Whether they really help is the next checkpoint.
 - **Estimate within 6 cm and 0.017 rad.** (0.017 rad is about 1 degree.) Needs a simulator running. The check watches the robot and only
   judges after you have **driven more than 5 meters in total, turned at least a quarter circle, and then
   sat still for 1.5 seconds**. It then
   compares your estimate with the true pose. It reads failing until you have done that, so drive, stop,
   wait 2 seconds, then Verify. Start fresh to try again.
-- **Aim state written.** Reads your drivetrain files. It looks for the `AIM` state, a `case AIM:`, a
-  `PIDController` built from the `AIM_` constants with continuous input, `getAngleToGoal()` aiming
-  from the estimate (not the true pose), and a `case AIM:` in `RobotContainer`
-  that asks the drivetrain for `AIM`.
+- **Aim state written.** Reads your drivetrain files, but only looks for the parts: the `AIM` state,
+  an `AIM` case in the switch (`case AIM:` or `case AIM ->`), a `PIDController` built from `AIM_KP` and
+  `AIM_KD` with continuous input, no `getTruePose()` in the aim (a real robot only has the estimate), and
+  `DriveStates.AIM` in `RobotContainer`. The checkpoints below run the code to see that it works.
+- **getAngleToGoal() points at the goal.** Needs a simulator running. Each time the robot sits still,
+  it compares your `getAngleToGoal()` with the direction from the pose estimate to the goal. Let it sit
+  at the start, then drive somewhere off to the side (not straight toward or away from the goal) and
+  stop. Any correct way of writing it passes (`Translation2d` minus, or `Math.atan2`).
 - **Aims within 0.035 rad.** Needs a simulator running. When you press **E**, the robot has to get
   within 0.035 rad (about 2 degrees) of the goal and **stay there for half a second, within 4 seconds** of the press.
   The check uses the robot's *true* heading, so the aim is only as good as your estimate.

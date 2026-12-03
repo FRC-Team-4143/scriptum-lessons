@@ -1781,10 +1781,22 @@
 				{
 					"id": "aim-state-written",
 					"title": "Aim state written",
-					"description": "DriveStates has AIM, the switch handles it with a PIDController (continuous input) that reads the pose estimate, getAngleToGoal() is written, and RobotContainer asks the drivetrain for AIM in the robot's AIM state.",
+					"description": "The pieces are there: DriveStates has AIM, the switch has an AIM case, a PIDController built from AIM_KP and AIM_KD (with continuous input) aims from the pose estimate (not getTruePose()), and RobotContainer asks the drivetrain for DriveStates.AIM. Whether they work is checked by running them.",
 					"verifier": {
 						"type": "script",
 						"path": "lessons/robot-computer-vision/checkpoints/verify/aim-state-written.sh"
+					}
+				},
+				{
+					"id": "aim-angle-to-goal",
+					"title": "getAngleToGoal() points at the goal",
+					"description": "Run it and let the robot sit still for a moment, then drive somewhere else (not straight toward or away from the goal) and stop again. Each time it sits still, getAngleToGoal() must give the direction from the pose estimate to the goal. Write it however you like: Translation2d minus, or Math.atan2.",
+					"verifier": {
+						"type": "nt4-value",
+						"topic": "/AdvantageKit/RealOutputs/Check/Aim/AngleToGoal",
+						"check": "range",
+						"min": 1,
+						"max": 1
 					}
 				},
 				{
