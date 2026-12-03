@@ -72,7 +72,7 @@
 		{
 			"title": "Write the call",
 			"say": {
-				"never": "Under the comment write one call on `pose_estimator_` that passes three things, separated by commas:\n- `solution.pose`, the pose (a field, no brackets).\n- `solution.timestamp.getSeconds()`, the time of the picture in seconds.\n- `VecBuilder.fill(...)` holding three numbers: `LocalizationConstants.VISION_XY_STD_METERS * tag_distance * tag_distance` twice (x and y), then `LocalizationConstants.VISION_HEADING_STD_RADIANS * tag_distance * tag_distance`.\n\nClose both brackets and end with a semicolon. The editor's pop-up lists what goes in. Click **I did it** when the line is written.",
+				"never": "Under the comment write one call on `pose_estimator_` that passes three things, separated by commas:\n- `solution.pose`, the pose (a field, no brackets).\n- `solution.timestamp.getSeconds()`, the time of the picture in seconds.\n- `VecBuilder.fill(...)` holding three numbers: `LocalizationConstants.VISION_XY_STD_METERS * tag_distance * tag_distance` twice (x and y), then `LocalizationConstants.VISION_HEADING_STD_RADIANS * tag_distance * tag_distance`.\n\nClose both brackets and end with a semicolon. (Putting the `VecBuilder.fill(...)` in a variable first and passing that works too.) The editor's pop-up lists what goes in. Click **I did it** when the line is written.",
 				"bit": "Call `pose_estimator_.addVisionMeasurement(` with `solution.pose`, `solution.timestamp.getSeconds()` and `VecBuilder.fill(...)` using the `LocalizationConstants` numbers times `tag_distance * tag_distance`. End with `;`."
 			},
 			"target": {

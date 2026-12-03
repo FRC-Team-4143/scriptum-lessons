@@ -223,7 +223,7 @@
 		{
 			"title": "Direction to the goal",
 			"say": {
-				"never": "Fill in `getAngleToGoal()`. Take the goal's translation, `FieldTargets.GOAL.getTranslation()`, and subtract the robot's: `.minus(getPose().getTranslation())`. That's the arrow from the robot to the goal. Finish with `.getAngle()` and return it. Click **I did it** when it returns the arrow's angle. Use `getPose()` here, the estimate: a robot can only aim from where it thinks it is, and that is why the vision work matters.",
+				"never": "Fill in `getAngleToGoal()`. Take the goal's translation, `FieldTargets.GOAL.getTranslation()`, and subtract the robot's: `.minus(getPose().getTranslation())`. That's the arrow from the robot to the goal. Finish with `.getAngle()` and return it. (`Math.atan2` of the y and x differences gives the same angle, if you prefer.) Click **I did it** when it returns the arrow's angle. Use `getPose()` here, the estimate: a robot can only aim from where it thinks it is, and that is why the vision work matters.",
 				"bit": "Return `GOAL.getTranslation().minus(getPose().getTranslation()).getAngle()`."
 			},
 			"cardAt": "bottom-right",
@@ -313,12 +313,12 @@
 		{
 			"title": "isAimed",
 			"say": {
-				"never": "Replace `return false;` with one `return` that uses `&&`: the heading error, `getAimErrorRadians()`, has an absolute value (`Math.abs`) smaller than `DrivetrainConstants.AIM_TOLERANCE_RAD`, **and** `Math.abs(drive_.getAngularSpeed())` is smaller than `0.15`. The second part makes sure it has stopped turning. Click **I did it** when it's written.",
+				"never": "Replace `return false;` so it is true only when both of these hold (one `return` with `&&` is shortest, an `if` works too): the heading error, `getAimErrorRadians()`, has an absolute value (`Math.abs`) smaller than `DrivetrainConstants.AIM_TOLERANCE_RAD`, **and** `Math.abs(drive_.getAngularSpeed())` is smaller than `0.15`. The second part makes sure it has stopped turning. Click **I did it** when it's written.",
 				"bit": "`Math.abs(getAimErrorRadians()) < AIM_TOLERANCE_RAD && Math.abs(drive_.getAngularSpeed()) < 0.15`."
 			},
 			"cardAt": "bottom-right",
 			"waitFor": {
-				"hint": "write isAimed with &&, then click I did it."
+				"hint": "write isAimed (both conditions), then click I did it."
 			},
 			"assist": true,
 			"target": {

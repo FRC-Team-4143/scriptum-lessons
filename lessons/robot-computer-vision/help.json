@@ -120,8 +120,8 @@
 		},
 		"aim-state-written": {
 			"why": {
-				"never": "Aiming is a new state for the drivetrain. Each part (the state, the PID, the angle, isAimed and the command) is checked so the button can start it.",
-				"bit": "The drivetrain needs the AIM state, its PID, the angle to the goal, `isAimed()` and the command."
+				"never": "Aiming is a new state for the drivetrain. This check only looks for the parts (the state, the PID and the command). Whether they work is checked by running the robot, in the next checkpoints.",
+				"bit": "The drivetrain needs the AIM state, its PID and the command. Running it checks they work."
 			},
 			"guide": "robot-computer-vision-aim-assist",
 			"concept": {
@@ -138,14 +138,40 @@
 					"bit": "Read the Verify message. It names the missing part."
 				},
 				{
-					"never": "The PID needs the three gains from `DrivetrainConstants`, and `enableContinuousInput(-Math.PI, Math.PI)` so it turns the short way. `getAngleToGoal()` subtracts the robot's translation from the goal's: `FieldTargets.GOAL.getTranslation().minus(getPose().getTranslation()).getAngle()`.",
+					"never": "The PID needs the three gains from `DrivetrainConstants`, and `enableContinuousInput(-Math.PI, Math.PI)` so it turns the short way. `getAngleToGoal()` is the direction from the robot to the goal, for example `FieldTargets.GOAL.getTranslation().minus(getPose().getTranslation()).getAngle()` (a `Math.atan2` of the y and x differences works too).",
 					"bit": "Build the PID from `AIM_KP/KI/KD`, enable continuous input, and subtract the robot's translation from `GOAL`'s."
 				},
 				{
-					"never": "Use `getPose()` (the estimate), not `getTruePose()`. `isAimed()` must use `&&`: small error AND not spinning. In `RobotContainer`, `case AIM:` calls `drive_.setWantedState(DriveStates.AIM);`.",
-					"bit": "Aim from `getPose()`, never `getTruePose()`. `isAimed()` uses `&&`. `RobotContainer` asks for `DriveStates.AIM`."
+					"never": "Use `getPose()` (the estimate), not `getTruePose()`. `isAimed()` is true only when the error is small AND the robot isn't spinning (an `if` or one `return` with `&&`, either works). In `RobotContainer`, the AIM case calls `drive_.setWantedState(DriveStates.AIM);` (`case AIM:` or `case AIM ->`, either works).",
+					"bit": "Aim from `getPose()`, never `getTruePose()`. `isAimed()`: small error AND not spinning. `RobotContainer` asks for `DriveStates.AIM`."
 				},
 				"Switch case: `case AIM: aim_turn_ = -aim_pid_.calculate(getPose().getRotation().getRadians(), getAngleToGoal().getRadians()); drive_.arcadeDrive(0.0, aim_turn_); break;` and `return Math.abs(getAimErrorRadians()) < DrivetrainConstants.AIM_TOLERANCE_RAD && Math.abs(drive_.getAngularSpeed()) < 0.15;`"
+			]
+		},
+		"aim-angle-to-goal": {
+			"why": {
+				"never": "The robot can only aim as well as it knows which way the goal is. This runs your `getAngleToGoal()` while the robot sits still and compares it with the real direction from the pose estimate to the goal.",
+				"bit": "Runs `getAngleToGoal()` while the robot is still and compares it with the direction from the estimate to the goal."
+			},
+			"guide": "robot-computer-vision-aim-assist",
+			"concept": {
+				"guide": "robot-computer-vision-aim",
+				"label": "Aiming at a spot"
+			},
+			"hints": [
+				{
+					"never": "It needs two stops. Press Start, enable Teleop and wait a second at the start spot. Then drive somewhere else, not straight toward or away from the goal, and stop for a second. Then Verify.",
+					"bit": "Start fresh, sit still a second, drive somewhere off to the side, stop a second, Verify."
+				},
+				{
+					"never": "If it still fails, plot `Check/Aim/AngleToGoalOffRad`: how far your angle was from the right one. About 3.14 means the arrow points backwards (robot minus goal instead of goal minus robot). About 0.785 at the start spot means it still returns `new Rotation2d()`.",
+					"bit": "Plot `Check/Aim/AngleToGoalOffRad`. About 3.14: the subtraction is backwards. About 0.785 at the start: still returning `new Rotation2d()`."
+				},
+				{
+					"never": "With `Math.atan2`, the y difference goes first: `Math.atan2(goal y - robot y, goal x - robot x)`. Swapped, it is only right on the diagonal through the goal.",
+					"bit": "`Math.atan2(dy, dx)`: y first."
+				},
+				"`return FieldTargets.GOAL.getTranslation().minus(getPose().getTranslation()).getAngle();`"
 			]
 		},
 		"aim-converges": {
