@@ -1749,7 +1749,7 @@
 			"title": "Computer Vision",
 			"description": "Teach the robot to see AprilTags: feed camera tag solutions to the pose estimator so the robot always knows where it is on the field, then aim at the goal from that estimate.",
 			"kind": "robot",
-			"version": 1,
+			"version": 2,
 			"subdir": "lessons/robot-computer-vision/project",
 			"requires": [
 				"robot-state-machines"
@@ -1781,7 +1781,7 @@
 				{
 					"id": "aim-state-written",
 					"title": "Aim state written",
-					"description": "DriveStates has AIM, the switch handles it with a PIDController (continuous input) that reads the pose estimate, getAngleToGoal() and isAimed() are written, and RobotContainer asks the drivetrain for AIM in the robot's AIM state.",
+					"description": "DriveStates has AIM, the switch handles it with a PIDController (continuous input) that reads the pose estimate, getAngleToGoal() is written, and RobotContainer asks the drivetrain for AIM in the robot's AIM state.",
 					"verifier": {
 						"type": "script",
 						"path": "lessons/robot-computer-vision/checkpoints/verify/aim-state-written.sh"
@@ -1794,6 +1794,18 @@
 					"verifier": {
 						"type": "nt4-value",
 						"topic": "/AdvantageKit/RealOutputs/Check/Aim/Settled",
+						"check": "range",
+						"min": 1,
+						"max": 1
+					}
+				},
+				{
+					"id": "aim-knows-when-aimed",
+					"title": "isAimed() tells the truth",
+					"description": "Run it, hold the left bumper (E) until the robot faces the goal and sits still, then let go. isAimed() must say false while the robot is off the goal or still turning, and true once it is on the goal and stopped. Write it however you like: one return with &&, or an if.",
+					"verifier": {
+						"type": "nt4-value",
+						"topic": "/AdvantageKit/RealOutputs/Check/Aim/IsAimed",
 						"check": "range",
 						"min": 1,
 						"max": 1

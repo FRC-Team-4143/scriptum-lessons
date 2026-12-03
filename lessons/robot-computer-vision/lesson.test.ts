@@ -85,6 +85,31 @@ describe.skipIf(!hasJdk)("robot-computer-vision script checkpoints", () => {
 		}
 	}, 30_000);
 
+	test("aim-state-written doesn't judge how isAimed() is written (aim-knows-when-aimed runs it)", async () => {
+		const project = await solved();
+		try {
+			edit(project, "subsystems/drive/DrivetrainSubsystem.java", (t) =>
+				t.replace(
+					/public boolean isAimed\(\) \{[\s\S]*?\n  \}/,
+					`public boolean isAimed() {
+    if (Math.abs(getAimErrorRadians()) < DrivetrainConstants.AIM_TOLERANCE_RAD) {
+      if (Math.abs(drive_.getAngularSpeed()) < 0.15) {
+        return true;
+      }
+    }
+    return false;
+  }`,
+				),
+			);
+			expect(readFileSync(join(project, ROBOT_SRC, "subsystems/drive/DrivetrainSubsystem.java"), "utf8")).toContain(
+				"      if (Math.abs(drive_.getAngularSpeed()) < 0.15) {",
+			);
+			expect(L.verify(project, "aim-state-written").exitCode).toBe(0);
+		} finally {
+			await rm(project, { recursive: true, force: true });
+		}
+	}, 30_000);
+
 	test("aim-state-written wants the estimate, not the simulator's true pose", async () => {
 		const project = await solved();
 		try {
@@ -141,6 +166,7 @@ describe("robot-computer-vision checkpoint list", () => {
 			"estimate-accurate",
 			"aim-state-written",
 			"aim-converges",
+			"aim-knows-when-aimed",
 			"aim-no-overshoot",
 			"challenge-knocked-off",
 		]);
@@ -148,6 +174,7 @@ describe("robot-computer-vision checkpoint list", () => {
 		expect(topics).toEqual([
 			"/AdvantageKit/RealOutputs/Check/Localization/Accurate",
 			"/AdvantageKit/RealOutputs/Check/Aim/Settled",
+			"/AdvantageKit/RealOutputs/Check/Aim/IsAimed",
 			"/AdvantageKit/RealOutputs/Check/Aim/OvershootRad",
 			"/AdvantageKit/RealOutputs/Check/Challenge/KnockedOff",
 		]);
@@ -158,6 +185,7 @@ describe("robot-computer-vision checkpoint list", () => {
 		expect(src("LocalizationChecks.java")).toContain('"Check/Localization/Accurate"');
 		expect(src("AimChecks.java")).toContain('"Check/Aim/Settled"');
 		expect(src("AimChecks.java")).toContain('"Check/Aim/OvershootRad"');
+		expect(src("AimChecks.java")).toContain('"Check/Aim/IsAimed"');
 		const checks = src("Checks.java");
 		expect(checks).toContain("localization.update()");
 		expect(checks).toContain("aim.update()");

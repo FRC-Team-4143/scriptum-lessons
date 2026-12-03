@@ -129,11 +129,15 @@ Go slower on anything that is new.
   wait 2 seconds, then Verify. Start fresh to try again.
 - **Aim state written.** Reads your drivetrain files. It looks for the `AIM` state, a `case AIM:`, a
   `PIDController` built from the `AIM_` constants with continuous input, `getAngleToGoal()` aiming
-  from the estimate (not the true pose), an `isAimed()` with `&&`, and a `case AIM:` in `RobotContainer`
+  from the estimate (not the true pose), and a `case AIM:` in `RobotContainer`
   that asks the drivetrain for `AIM`.
 - **Aims within 0.035 rad.** Needs a simulator running. When you press **E**, the robot has to get
   within 0.035 rad (about 2 degrees) of the goal and **stay there for half a second, within 4 seconds** of the press.
   The check uses the robot's *true* heading, so the aim is only as good as your estimate.
+- **isAimed() tells the truth.** Needs a simulator running. While you aim with **E**, it compares
+  what your `isAimed()` says with the real heading error and turn rate: false while the robot is off
+  the goal or turning, true once it sits on the goal. It doesn't care how you wrote it (one `return`
+  with `&&`, or an `if`).
 - **No wild overshoot.** On the same presses, the robot may not swing more than 0.17 rad (about 10 degrees) *past* the
   goal. The check **remembers the worst swing from every press** of **E**, so a bad press stays
   recorded until you press **Start** again. Start fresh and do one clean press with your final numbers.

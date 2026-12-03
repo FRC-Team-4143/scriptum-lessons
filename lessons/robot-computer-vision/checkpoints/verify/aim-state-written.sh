@@ -49,10 +49,8 @@ if ! code "$DRIVE" | grep -Eq 'GOAL[^;]*getTranslation[[:space:]]*\(\)[^;]*\.min
 	echo "getAngleToGoal() should subtract the robot's position from FieldTargets.GOAL (use getTranslation().minus(...))."
 	exit 1
 fi
-if ! code "$DRIVE" | grep -Eq 'boolean[[:space:]]+isAimed[[:space:]]*\([[:space:]]*\)[[:space:]]*\{[[:space:]]*return[[:space:]]+[^;]*(&&|\|\|)'; then
-	echo "isAimed() should return true only when the error is small AND the robot has stopped turning (use &&)."
-	exit 1
-fi
+# isAimed() is checked by running it (Check/Aim/IsAimed, the aim-knows-when-aimed checkpoint),
+# so any correct way of writing it passes.
 if ! code "$RC" | grep -Eq 'case[[:space:]]+(RobotStates\.)?AIM[[:space:]]*:[^}]*drive_\.setWantedState\([[:space:]]*DriveStates\.AIM[[:space:]]*\)'; then
 	echo "In RobotContainer.updateLogic(), add a case AIM: that asks the drivetrain for DriveStates.AIM (drive_.setWantedState(DriveStates.AIM);)."
 	exit 1

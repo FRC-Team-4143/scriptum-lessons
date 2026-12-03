@@ -313,12 +313,12 @@
 		{
 			"title": "isAimed",
 			"say": {
-				"never": "Replace `return false;` with one `return` that uses `&&`: the heading error, `getAimErrorRadians()`, has an absolute value (`Math.abs`) smaller than `DrivetrainConstants.AIM_TOLERANCE_RAD`, **and** `Math.abs(drive_.getAngularSpeed())` is smaller than `0.15`. The second part makes sure it has stopped turning. Click **I did it** when it's written.",
+				"never": "Replace `return false;` so it is true only when both of these hold (one `return` with `&&` is shortest, an `if` works too): the heading error, `getAimErrorRadians()`, has an absolute value (`Math.abs`) smaller than `DrivetrainConstants.AIM_TOLERANCE_RAD`, **and** `Math.abs(drive_.getAngularSpeed())` is smaller than `0.15`. The second part makes sure it has stopped turning. Click **I did it** when it's written.",
 				"bit": "`Math.abs(getAimErrorRadians()) < AIM_TOLERANCE_RAD && Math.abs(drive_.getAngularSpeed()) < 0.15`."
 			},
 			"cardAt": "bottom-right",
 			"waitFor": {
-				"hint": "write isAimed with &&, then click I did it."
+				"hint": "write isAimed (both conditions), then click I did it."
 			},
 			"assist": true,
 			"target": {
