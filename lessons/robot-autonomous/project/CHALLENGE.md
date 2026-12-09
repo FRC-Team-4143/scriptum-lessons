@@ -10,7 +10,9 @@ One game piece is a good auto. Two is a great one. Make a new tree that scores, 
    robot faces after aiming at the goal, not the 1.5708 it arrived with), a translation waypoint at (6.0, 3.8), and
    a pose waypoint on Pickup with heading 0 rad. Add a Max Velocity of 1.8 m/s and Generate.
 2. **A new tree, `TwoCycle`**, saved as `deploy/autos/trees/TwoCycle.xml`. Leave `PickupAndScore` as it is: its checkpoint still reads it. You've used every step you need, and `ToScore` can be driven twice.
-3. **Pick it** in the **Auto Chooser**, then run it on a **Blue** alliance.
+3. **Pick it** in the **Auto Chooser**, then run it on a **Blue** alliance. If `TwoCycle` isn't in the chooser, the
+   robot couldn't load it, and the Driver Station's yellow warning says why. Most often a `FollowPath` names a path
+   that doesn't exist: its `trajectory` has to match a path's name exactly, like `BackToPickup`, not the tree's name.
 
 **The clock.** A real match gives 15 seconds, but this practice robot settles fully at the end of each path, about 2
 seconds a time, so the limit here is **25 seconds** to the start of the second shot. Think about what's worth waiting for:
